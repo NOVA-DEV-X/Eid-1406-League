@@ -1,0 +1,7 @@
+# Project: eidmamani — region iran-1
+# Only anonymous guest sign-in is enabled; no email or SMS sign-in is used.
+[auth]
+email_enabled = false
+phone_enabled = false
+anonymous_enabled = true
+disable_signup = false
