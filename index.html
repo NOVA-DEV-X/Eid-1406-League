@@ -239,16 +239,8 @@ function championSection(tab){
 }
 function bindChampionForms(){$('app').querySelectorAll('.cForm').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();let k=form.dataset.key,d=Object.fromEntries(new FormData(form).entries());d.id=uid();d.created=new Date().toLocaleString('fa-IR');if(k==='tickets')d.ticketCode='EID-'+Math.random().toString(36).slice(2,8).toUpperCase();if(k==='polls')d.votes={};db.champions[k].push(d);save();render()}))}
 function champions(){
- let c=db.champions;
- let special='<div class="card"><h2>📺 ۳. اسکوربورد تمام‌صفحه</h2><select id="cScoreMatch"><option value="">انتخاب مسابقه</option>'+cMatches()+'</select> <button onclick="openScoreboard()">نمایش تمام‌صفحه</button><div id="cScoreDisplay" class="card">'+cScore(db.matches[0])+'</div></div>';
- special+='<div class="card"><h2>📡 ۷. حالت پخش تلویزیونی</h2><select id="cTVMatch"><option value="">انتخاب مسابقه</option>'+cMatches()+'</select> <button onclick="openTV()">اجرای حالت تلویزیونی</button><div id="cTVDisplay" class="card"></div></div>';
- special+='<div class="card"><div class="row between"><h2>🗄️ ۸. آرشیو نسخه‌های لیگ</h2><button onclick="createArchive()">ساخت نقطه بازیابی</button></div><p class="small">نسخه‌ای از اطلاعات فعلی ذخیره می‌شود؛ بازیابی جایگزین اطلاعات کنونی خواهد شد.</p>'+(c.archives.length?[...c.archives].reverse().map(a=>'<div class="event">'+safe(new Date(a.created).toLocaleString('fa-IR'))+' <button class="alt" onclick="restoreArchive(&quot;'+safe(a.id)+'&quot;)">بازیابی</button></div>').join(''):'<div class="empty">هنوز نسخه‌ای آرشیو نشده است.</div>')+'</div>';
- special+='<div class="card"><h2>گزارشگر خودکار</h2><select id="cAutoMatch"><option value="">انتخاب مسابقه</option>'+cMatches()+'</select> <button onclick="autoCommentary()">تولید گزارش از اتفاقات مسابقه</button></div>';
- let panels=cConfigs.map(cPanel).join('');
- special+='<div class="card"><h2>آمار داوری</h2><div class="metric">'+(c.refereeLog.length+c.varReviews.length)+'</div><p class="small">مجموع تصمیم‌های ثبت‌شده در مرکز داوری و اتاق VAR.</p></div>';
- $('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">CHAMPIONS EDITION · 2.0</span><h2>مرکز قابلیت‌های پیشرفته لیگ</h2><div class="muted">۲۰ ابزار جدید در یک داشبورد؛ اطلاعات روی همین مرورگر ذخیره می‌شود.</div></div><div class="tag">۲۰ قابلیت</div></div><div class="grid">'+special+panels+'</div>';
- bindChampionForms();
+ const links=pages.filter(x=>x[0].startsWith('ch_'));
+ $('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">CHAMPIONS EDITION · 2.1</span><h2>مرکز قابلیت‌های پیشرفته لیگ</h2><div class="muted">هر ابزار صفحه مستقل خودش را دارد؛ از فهرست زیر وارد بخش موردنظر شو.</div></div><div class="tag">۲۰ بخش مستقل</div></div><div class="grid">'+links.map(([k,v])=>'<div class="card"><h2>'+safe(v)+'</h2><button onclick="go(\\''+k+'\\')">ورود به بخش</button></div>').join('')+'</div>';
 }
-
 render();
 </script></body></html>
