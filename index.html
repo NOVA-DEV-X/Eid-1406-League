@@ -84,7 +84,7 @@ function render(){
 }
 function groupPage(key){
  const g=groups[key];
- $('app').innerHTML='<div class="category-hero" style="margin-bottom:18px"><div class="category-kicker">EID LEAGUE 1406 · GALAXY HUB</div><div style="display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap"><div><h2>'+g.title+'</h2><div class="muted">'+g.desc+'</div></div><div class="category-count">'+g.items.length+' ابزار</div></div></div><div class="category-grid">'+g.items.map(([k,ico,title,desc],i)=>'<article class="category-card"><div class="category-icon">'+ico+'</div><h3>'+title+'</h3><p>'+desc+'</p><button onclick="go(\\''+k+'\\')">ورود به بخش</button></article>').join('')+'</div>';
+ $('app').innerHTML='<div class="category-hero" style="margin-bottom:18px"><div class="category-kicker">EID LEAGUE 1406 · GALAXY HUB</div><div style="display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap"><div><h2>'+g.title+'</h2><div class="muted">'+g.desc+'</div></div><div class="category-count">'+g.items.length+' ابزار</div></div></div><div class="category-grid">'+g.items.map(([k,ico,title,desc],i)=>'<article class="category-card"><div class="category-icon">'+ico+'</div><h3>'+title+'</h3><p>'+desc+'</p><button onclick="go(\''+k+'\')">ورود به بخش</button></article>').join('')+'</div>';
 }
 
 function done(){return db.matches.filter(m=>m.status==='done')}
