@@ -240,7 +240,7 @@ function championSection(tab){
 function bindChampionForms(){$('app').querySelectorAll('.cForm').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();let k=form.dataset.key,d=Object.fromEntries(new FormData(form).entries());d.id=uid();d.created=new Date().toLocaleString('fa-IR');if(k==='tickets')d.ticketCode='EID-'+Math.random().toString(36).slice(2,8).toUpperCase();if(k==='polls')d.votes={};db.champions[k].push(d);save();render()}))}
 function champions(){
  const links=pages.filter(x=>x[0].startsWith('ch_'));
- $('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">CHAMPIONS EDITION · 2.1</span><h2>مرکز قابلیت‌های پیشرفته لیگ</h2><div class="muted">هر ابزار صفحه مستقل خودش را دارد؛ از فهرست زیر وارد بخش موردنظر شو.</div></div><div class="tag">۲۰ بخش مستقل</div></div><div class="grid">'+links.map(([k,v])=>'<div class="card"><h2>'+safe(v)+'</h2><button onclick="go(\\''+k+'\\')">ورود به بخش</button></div>').join('')+'</div>';
+ $('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">CHAMPIONS EDITION · 2.1</span><h2>مرکز قابلیت‌های پیشرفته لیگ</h2><div class="muted">هر ابزار صفحه مستقل خودش را دارد؛ از فهرست زیر وارد بخش موردنظر شو.</div></div><div class="tag">۲۰ بخش مستقل</div></div><div class="grid">'+links.map(([k,v])=>'<div class="card"><h2>'+safe(v)+'</h2><button onclick="go(\''+k+'\')">ورود به بخش</button></div>').join('')+'</div>';
 }
 render();
 </script></body></html>
