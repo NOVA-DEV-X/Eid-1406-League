@@ -128,6 +128,22 @@ button.green{background:#1d674f;color:#fff}
 .event{border:1px solid rgba(160,183,216,.14);border-radius:13px;padding:12px;margin:10px 0;background:rgba(7,16,31,.45)}
 @media(max-width:520px){.live-scoreline{gap:6px}.live-player{font-size:10px}.live-team{font-size:15px}.live-score{font-size:38px}.live-scoreline{margin:22px 0 8px}}
 
+
+/* PHASE 4 — ANALYTICS ENGINE */
+.analysis-team{padding:15px 0;border-bottom:1px solid rgba(160,183,216,.16)}
+.analysis-team:last-child{border-bottom:0}
+.analysis-team .bar{margin:8px 0;height:8px}
+.analysis-team .xgbar{opacity:.62}
+.analysis-insight{padding:12px 14px;margin:9px 0;border:1px solid rgba(232,200,121,.2);border-radius:12px;background:rgba(232,200,121,.055);line-height:1.8}
+.analysis-stat{padding:13px;border:1px solid rgba(160,183,216,.16);border-radius:12px;display:flex;justify-content:space-between;gap:8px}
+.analysis-stat b{font-size:20px;color:#f1d38b}
+.form-dots{margin-top:10px;gap:6px}
+.form-dot{font-size:11px;border-radius:20px;padding:4px 9px;background:rgba(255,255,255,.08)}
+.form-dot.W{background:rgba(40,180,115,.17);color:#7de0ac}
+.form-dot.D{background:rgba(220,180,70,.16);color:#f0d58d}
+.form-dot.L{background:rgba(220,90,90,.16);color:#f2a0a0}
+.analysis-report{padding:12px 15px;margin-top:12px;border-radius:12px;background:rgba(8,18,34,.42);line-height:1.9}
+
 </style></head>
 <body><main class="wrap">
 <header class="hero ultimate-hero"><div class="ultimate-brand"><div class="ultimate-emblem" aria-hidden="true">✦</div><div><span class="eyebrow">EID LEAGUE · SEASON 1406</span><h1>لیگ عید ۱۴۰۶</h1><div class="muted">مرکز فرماندهی مسابقات · آمار · افتخارات</div><div class="hero-subline"><span class="hero-dot"></span> GRANDMA’S ARENA <span class="hero-separator">✦</span> THE ULTIMATE EDITION</div></div></div><div class="hero-tools"><div class="hero-status"><span class="hero-dot"></span> سیستم لیگ فعال</div><div class="actions"><button class="alt" onclick="backup()">⬇ پشتیبان</button><button class="alt" onclick="document.querySelector('#restore').click()">⬆ بازیابی</button><input id="restore" type="file" accept="application/json" hidden onchange="restore(event)"></div></div></header>
@@ -191,7 +207,95 @@ function detail(id){
 function table(){let s=stats();$('app').innerHTML='<div class="card"><h2>جدول رسمی لیگ</h2><div class="tablebox"><table><tr><th>رتبه</th><th>تیم</th><th>بازی</th><th>برد</th><th>مساوی</th><th>باخت</th><th>زده</th><th>خورده</th><th>تفاضل</th><th>امتیاز</th><th>xG</th></tr>'+s.map((r,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+safe(r.name)+'</b></td><td>'+r.p+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+r.gd+'</td><td class="gold">'+r.pts+'</td><td>'+r.xg.toFixed(2)+'</td></tr>').join('')+'</table></div><p class="small">قانون امتیاز: برد ۳، مساوی ۱، باخت صفر؛ معیارهای بعدی تفاضل گل و گل زده هستند.</p></div>'}
 function players(){let a=db.teams.map(t=>({t,g:goals(t.id),played:done().filter(m=>m.home===t.id||m.away===t.id).length,x:done().reduce((s,m)=>s+(m.home===t.id?m.xgh:m.away===t.id?m.xga:0),0)}));$('app').innerHTML='<div class="grid">'+a.map(x=>'<div class="card"><span class="tag">'+safe(x.t.name)+'</span><h2>'+safe(x.t.player)+'</h2><div class="metric">'+x.g+' گل</div><p>بازی: '+x.played+'</p><p>xG تیم: '+x.x.toFixed(2)+'</p><div class="small">آمار فعلاً به بازیکن/تیم ثبت‌شده متصل است؛ تفکیک گل‌زن‌ها نیازمند ثبت رویداد فردی است.</div></div>').join('')+'</div><div class="card"><h2>انتخاب MVP فصل</h2><label>بهترین بازیکن</label><select id="mvp">'+db.teams.map(t=>'<option value="'+t.id+'">'+safe(t.player)+' — '+safe(t.name)+'</option>').join('')+'</select><p><button onclick="setMvp()">ثبت MVP</button></p><div class="gold">'+(db.mvp?'MVP فعلی: '+safe(player(db.mvp)):'هنوز انتخاب نشده')+'</div></div>'}
 function setMvp(){db.mvp=$('mvp').value;save();players()}
-function insights(){let ms=done(),g=ms.reduce((s,m)=>s+m.hg+m.ag,0),x=ms.reduce((s,m)=>s+m.xgh+m.xga,0),rows=db.teams.map(t=>({t,g:goals(t.id),x:ms.reduce((s,m)=>s+(m.home===t.id?m.xgh:m.away===t.id?m.xga:0),0)})),max=Math.max(1,...rows.map(r=>r.g));$('app').innerHTML='<div class="grid"><div class="card"><h2>گل‌های کل</h2><div class="metric">'+g+'</div></div><div class="card"><h2>xG کل</h2><div class="metric">'+x.toFixed(2)+'</div></div><div class="card"><h2>بازی‌های تحلیل‌شده</h2><div class="metric">'+ms.length+'</div></div></div><div class="card"><h2>نمودار گل‌زنی تیم‌ها</h2>'+rows.map(r=>'<p class="row between"><b>'+safe(r.t.name)+'</b><b>'+r.g+'</b></p><div class="bar"><i style="width:'+(r.g/max*100)+'%"></i></div>').join('')+'</div><div class="notice">xG این نسخه تخمینی و ساده است: شوت در چارچوب × ۰٫۲۸ + شوت خارج چارچوب × ۰٫۰۷؛ جایگزین مدل حرفه‌ای مبتنی بر موقعیت شوت نیست.</div>'}
+function analysisTeamRows(){
+ const ms=done();
+ return db.teams.map(t=>{
+  const played=ms.filter(m=>m.home===t.id||m.away===t.id);
+  const gf=played.reduce((n,m)=>n+(m.home===t.id?Number(m.hg||0):Number(m.ag||0)),0);
+  const ga=played.reduce((n,m)=>n+(m.home===t.id?Number(m.ag||0):Number(m.hg||0)),0);
+  const xg=played.reduce((n,m)=>n+(m.home===t.id?Number(m.xgh||0):Number(m.xga||0)),0);
+  const xga=played.reduce((n,m)=>n+(m.home===t.id?Number(m.xga||0):Number(m.xgh||0)),0);
+  const shots=played.reduce((n,m)=>n+(m.home===t.id?Number(m.sh||0):Number(m.sa||0)),0);
+  const shotsOn=played.reduce((n,m)=>n+(m.home===t.id?Number(m.soth||0):Number(m.sota||0)),0);
+  const wins=played.filter(m=>(m.home===t.id?m.hg>m.ag:m.ag>m.hg)).length;
+  const draws=played.filter(m=>m.hg===m.ag).length;
+  const last=played.slice(-5);
+  const form=last.map(m=>{const a=m.home===t.id?m.hg:m.ag,b=m.home===t.id?m.ag:m.hg;return a>b?'W':a===b?'D':'L'});
+  return {t,played:played.length,gf,ga,xg,xga,shots,shotsOn,wins,draws,losses:played.length-wins-draws,form,gd:gf-ga,efficiency:xg?gf/xg:0,goalDiffXg:gf-xg};
+ });
+}
+function analysisEvents(){
+ const ms=done(),out={goal:0,penGoal:0,yellow:0,red:0,sub:0,penMiss:0,note:0,assists:0};
+ ms.forEach(m=>(Array.isArray(m.events)?m.events:[]).forEach(e=>{if(Object.prototype.hasOwnProperty.call(out,e.type))out[e.type]++;if((e.type==='goal'||e.type==='penGoal')&&e.extra)out.assists++}));
+ return out;
+}
+function analysisPlayerRows(){
+ const ms=done(),rows=[];
+ db.teams.forEach(t=>{
+  const person=String(t.player||'').trim();if(!person)return;
+  let appearances=0,goalsCount=0,assists=0,yellow=0,red=0;
+  ms.forEach(m=>{
+   const inTeam=m.home===t.id||m.away===t.id;if(!inTeam)return;
+   const lineup=String(m.home===t.id?m.homeLineup||'':m.awayLineup||'');
+   const events=Array.isArray(m.events)?m.events:[];
+   const involved=events.some(e=>e.team===t.id&&[e.player,e.extra].some(v=>String(v||'').trim()===person));
+   if(involved||lineup.split(/[,،\n]/).map(x=>x.trim()).includes(person))appearances++;
+   events.filter(e=>e.team===t.id&&String(e.player||'').trim()===person).forEach(e=>{
+    if(e.type==='goal'||e.type==='penGoal')goalsCount++;
+    if(e.type==='yellow')yellow++;
+    if(e.type==='red')red++;
+   });
+   events.filter(e=>(e.type==='goal'||e.type==='penGoal')&&e.team===t.id&&String(e.extra||'').trim()===person).forEach(()=>assists++);
+  });
+  const score=goalsCount*4+assists*3+appearances-yellow*0.5-red*2;
+  rows.push({person,team:t.name,teamId:t.id,appearances,goals:goalsCount,assists,yellow,red,score});
+ });
+ return rows.sort((a,b)=>b.score-a.score||b.goals-a.goals||b.assists-a.assists);
+}
+function analysisNarrative(){
+ const rows=analysisTeamRows(),ms=done();
+ if(!ms.length)return ['هنوز مسابقه پایان‌یافته‌ای برای تحلیل ثبت نشده است.','پس از ثبت نتیجه و آمار شوت‌ها، گزارش عملکرد به‌صورت خودکار ساخته می‌شود.'];
+ const bestAttack=[...rows].sort((a,b)=>b.gf-a.gf||b.xg-a.xg)[0],bestDefense=[...rows].sort((a,b)=>a.ga-b.ga||b.played-a.played)[0],mostXg=[...rows].sort((a,b)=>b.xg-a.xg)[0];
+ const out=[];
+ if(bestAttack)out.push('بهترین خط حمله فعلی: '+bestAttack.t.name+' با '+bestAttack.gf+' گل در '+bestAttack.played+' مسابقه.');
+ if(bestDefense)out.push('کمترین گل خورده: '+bestDefense.t.name+' با '+bestDefense.ga+' گل خورده.');
+ if(mostXg)out.push('بیشترین xG ثبت‌شده: '+mostXg.t.name+' با '+mostXg.xg.toFixed(2)+'.');
+ rows.filter(r=>r.played&&r.gf<r.xg-0.75).forEach(r=>out.push(r.t.name+' کمتر از xG خود گل زده؛ اختلاف '+(r.xg-r.gf).toFixed(2)+' گل.'));
+ rows.filter(r=>r.played&&r.gf>r.xg+0.75).forEach(r=>out.push(r.t.name+' بیشتر از xG خود گل زده؛ اختلاف +'+(r.gf-r.xg).toFixed(2)+' گل.'));
+ return out;
+}
+function matchAnalysisText(m){
+ const h=db.teams.find(t=>t.id===m.home),a=db.teams.find(t=>t.id===m.away);
+ const hg=Number(m.hg||0),ag=Number(m.ag||0),hx=Number(m.xgh||0),ax=Number(m.xga||0);
+ const events=Array.isArray(m.events)?m.events:[];
+ const goals=events.filter(e=>e.type==='goal'||e.type==='penGoal');
+ const cards=events.filter(e=>e.type==='yellow'||e.type==='red');
+ const out=[(h?.name||'میزبان')+' '+hg+' - '+ag+' '+(a?.name||'میهمان')+'.'];
+ if(hg>ag)out.push((h?.name||'میزبان')+' برنده مسابقه شد.');else if(ag>hg)out.push((a?.name||'میهمان')+' برنده مسابقه شد.');else out.push('مسابقه با نتیجه مساوی به پایان رسید.');
+ out.push('xG ثبت‌شده: '+hx.toFixed(2)+' برای میزبان و '+ax.toFixed(2)+' برای میهمان؛ این اعداد تخمینی‌اند.');
+ if(hx>ax+0.2)out.push('میزبان از نظر xG ثبت‌شده موقعیت‌های باکیفیت‌تری داشته است.');else if(ax>hx+0.2)out.push('میهمان از نظر xG ثبت‌شده موقعیت‌های باکیفیت‌تری داشته است.');else out.push('xG دو تیم به هم نزدیک است.');
+ out.push('رویدادهای ثبت‌شده: '+goals.length+' گل و '+cards.length+' کارت.');
+ if(!goals.length&&hg+ag>0)out.push('توجه: نتیجه ثبت شده اما جزئیات گل‌زنان در رویدادها وارد نشده است.');
+ if(!Number(m.sh||0)&&!Number(m.sa||0))out.push('داده شوت برای این مسابقه ثبت نشده؛ تحلیل xG محدود است.');
+ return out;
+}
+function insights(){
+ const ms=done(),rows=analysisTeamRows(),totalGoals=ms.reduce((n,m)=>n+Number(m.hg||0)+Number(m.ag||0),0),totalXg=ms.reduce((n,m)=>n+Number(m.xgh||0)+Number(m.xga||0),0),ev=analysisEvents(),players=analysisPlayerRows(),narrative=analysisNarrative(),maxGoals=Math.max(1,...rows.map(r=>r.gf)),maxXg=Math.max(1,...rows.map(r=>r.xg));
+ const eventNames=[['goal','گل'],['penGoal','گل پنالتی'],['yellow','کارت زرد'],['red','کارت قرمز'],['sub','تعویض'],['penMiss','پنالتی ازدست‌رفته'],['assists','پاس گل ثبت‌شده']];
+ const formLabel={W:'برد',D:'مساوی',L:'باخت'};
+ $('app').innerHTML='<section class="dashboard-intro"><div><span class="dashboard-kicker">ULTIMATE ANALYTICS ENGINE</span><h2>مرکز هوش تحلیلی لیگ</h2><p>تحلیل خودکار بر پایه مسابقات پایان‌یافته، نتایج و رویدادهای ثبت‌شده.</p></div><div class="dashboard-season"><span>ANALYTICS</span><b>AI</b><small>DATA ENGINE</small></div></section>'+
+ '<div class="grid"><div class="card"><div class="muted">مسابقات تحلیل‌شده</div><div class="metric">'+ms.length+'</div></div><div class="card"><div class="muted">گل‌های ثبت‌شده</div><div class="metric">'+totalGoals+'</div></div><div class="card"><div class="muted">مجموع xG تخمینی</div><div class="metric">'+totalXg.toFixed(2)+'</div></div><div class="card"><div class="muted">میانگین گل در بازی</div><div class="metric">'+(ms.length?(totalGoals/ms.length).toFixed(2):'۰')+'</div></div></div>'+
+ '<div class="card"><div class="row between"><h2>📊 مقایسه عملکرد تیم‌ها</h2><span class="tag">LIVE DATA</span></div>'+rows.map(r=>'<div class="analysis-team"><div class="row between"><b>'+safe(r.t.name)+'</b><span class="small">'+r.played+' بازی · '+r.wins+' برد · '+r.draws+' مساوی · '+r.losses+' باخت</span></div><div class="row between small"><span>گل زده: '+r.gf+' · گل خورده: '+r.ga+'</span><b>تفاضل '+(r.gd>0?'+':'')+r.gd+'</b></div><div class="bar"><i style="width:'+(r.gf/maxGoals*100)+'%"></i></div><div class="row between small"><span>xG تخمینی: '+r.xg.toFixed(2)+' · xGA: '+r.xga.toFixed(2)+'</span><span>گل - xG: '+(r.goalDiffXg>0?'+':'')+r.goalDiffXg.toFixed(2)+'</span></div><div class="bar xgbar"><i style="width:'+(r.xg/maxXg*100)+'%"></i></div><div class="row wrap form-dots">'+(r.form.length?r.form.map(x=>'<span class="form-dot '+x+'">'+formLabel[x]+'</span>').join(''):'<span class="small">فرم ثبت‌شده‌ای ندارد</span>')+'</div><div class="small">شوت: '+r.shots+' · در چارچوب: '+r.shotsOn+(r.shots?' · دقت شوت: '+(r.shotsOn/r.shots*100).toFixed(0)+'%':' · داده شوت کافی نیست')+'</div></div>').join('')+'</div>'+
+ '<div class="card"><h2>🧠 تحلیل خودکار فصل</h2><p class="small">نتیجه‌گیری‌ها از داده‌های ثبت‌شده محاسبه می‌شوند و با ثبت بازی جدید تغییر می‌کنند.</p>'+(narrative.length?narrative.map(x=>'<div class="analysis-insight">✦ '+safe(x)+'</div>').join(''):'<div class="empty">داده کافی وجود ندارد.</div>')+'</div>'+
+ '<div class="card"><h2>🎯 رویدادهای ثبت‌شده</h2><div class="grid">'+eventNames.map(([k,label])=>'<div class="analysis-stat"><span>'+label+'</span><b>'+ev[k]+'</b></div>').join('')+'</div><p class="small">فقط رویدادهای متصل به مسابقه‌های پایان‌یافته شمرده می‌شوند.</p></div>'+
+ '<div class="card"><div class="row between"><h2>🌟 رتبه‌بندی نامزدهای MVP</h2><span class="tag">بر اساس رویدادهای فردی</span></div>'+(players.length?players.map((p,i)=>'<div class="event"><div class="row between"><b>#'+(i+1)+' '+safe(p.person)+' · '+safe(p.team)+'</b><b class="gold">'+p.score.toFixed(1)+' امتیاز</b></div><div class="small">'+p.goals+' گل · '+p.assists+' پاس گل · '+p.appearances+' حضور ثبت‌شده · '+p.yellow+' زرد · '+p.red+' قرمز</div></div>').join(''):'<div class="empty">برای رتبه‌بندی فردی، نام بازیکن را در رویداد گل، پاس گل یا ترکیب مسابقه ثبت کن.</div>')+'<p class="small">امتیاز MVP یک شاخص داخلی و شفاف است: گل ۴+، پاس گل ۳+، حضور ۱+، کارت زرد ۰٫۵- و کارت قرمز ۲-. داده ناقص می‌تواند رتبه را تغییر دهد.</p></div>'+
+ '<div class="card"><h2>📝 گزارش هوشمند یک مسابقه</h2><label>انتخاب مسابقه</label><select id="analysisMatch">'+ms.map(m=>'<option value="'+safe(m.id)+'">'+safe(name(m.home))+' '+m.hg+' - '+m.ag+' '+safe(name(m.away))+' · '+safe(m.stage||'مسابقه')+'</option>').join('')+'</select><div id="analysisMatchReport" class="analysis-report">'+(ms.length?matchAnalysisText(ms[0]).map(x=>'<p>'+safe(x)+'</p>').join(''):'هنوز مسابقه پایان‌یافته‌ای وجود ندارد.')+'</div><div class="actions"><button class="alt" onclick="copyMatchAnalysis()">کپی گزارش</button></div></div>'+
+ '<div class="notice">شفافیت داده: تحلیل‌ها الگوریتمی و محلی هستند، نه مدل زبانی آنلاین. xG فعلی از مقادیر ذخیره‌شده محاسبه می‌شود و به‌دلیل نبود مختصات، زاویه و فاصله شوت، مدل حرفه‌ای محسوب نمی‌شود. مسابقه‌هایی که شوت یا رویداد فردی ندارند، در آن شاخص‌ها داده ناقص دارند.</div>';
+ const pick=$('analysisMatch');if(pick)pick.onchange=()=>{const m=db.matches.find(x=>x.id===pick.value),el=$('analysisMatchReport');if(el)el.innerHTML=m?matchAnalysisText(m).map(x=>'<p>'+safe(x)+'</p>').join(''):''};
+}
+function copyMatchAnalysis(){const id=$('analysisMatch')?.value,m=db.matches.find(x=>x.id===id);if(!m)return alert('مسابقه‌ای برای گزارش وجود ندارد.');const text=matchAnalysisText(m).join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>alert('گزارش کپی شد.')).catch(()=>alert(text));else alert(text)}
+function setMvpFromAnalysis(teamId){db.mvp=teamId;if(save())insights();else alert(storageStatus.message)}
+
 function honors(){let s=stats(),best=[...db.teams].sort((a,b)=>goals(b.id)-goals(a.id))[0];$('app').innerHTML='<div class="grid"><div class="card"><h2>🏆 صدرنشین</h2><div class="metric">'+safe(s[0]?.name||'—')+'</div></div><div class="card"><h2>⚽ بهترین گل‌زن تیمی</h2><div class="metric">'+safe(best?.player||'—')+'</div><div>'+goals(best?.id)+' گل</div></div><div class="card"><h2>🌟 MVP</h2><div class="metric">'+safe(db.mvp?player(db.mvp):'—')+'</div></div></div><div class="card"><h2>افتخارات دوره قبل</h2>'+db.teams.map(t=>'<p>'+safe(t.name)+' — '+safe(t.player)+' · '+safe(t.legacy)+'</p>').join('')+'</div><div class="card"><h2>ثبت قهرمان این دوره</h2><select id="champ">'+db.teams.map(t=>'<option>'+safe(t.name)+'</option>').join('')+'</select> <button onclick="champion()">ثبت قهرمان</button>'+db.history.map(h=>'<p class="gold">'+safe(h.season)+' · '+safe(h.name)+'</p>').join('')+'</div>'}
 function champion(){db.history.push({season:'۱۴۰۶',name:$('champ').value});save();honors()}
 function calendar(){let ms=db.matches.filter(m=>m.date);$('app').innerHTML='<div class="card"><h2>تقویم فصل</h2><p>شروع پیشنهادی: '+safe(db.settings.start)+'</p>'+(ms.length?ms.map(m=>'<div class="event"><b>'+safe(m.date)+'</b> · '+name(m.home)+' - '+name(m.away)+' <span class="tag">'+safe(m.stage)+'</span></div>').join(''):'<div class="empty">برای نمایش در تقویم، هنگام ثبت بازی تاریخ وارد کن.</div>')+'</div><div class="card"><h2>زمان مسابقات</h2><p>عادی: ۱۵ + ۶ دقیقه وقت اضافه</p><p>نیمه‌نهایی: ۳۰ + ۱۵ دقیقه</p><p>فینال: ۶۰ + ۳۰ دقیقه</p></div>'}
