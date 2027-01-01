@@ -167,7 +167,7 @@ db.matches.forEach(m=>{if(!m.status)m.status=(m.played===false?'planned':'done')
 db.schemaVersion=3;if(!db.meta||typeof db.meta!=='object')db.meta={createdAt:new Date().toISOString()};
 if(!Array.isArray(db.auditLog))db.auditLog=[];
 const save=()=>{try{db.schemaVersion=3;db.meta=db.meta||{};db.meta.updatedAt=new Date().toISOString();const payload=JSON.stringify(db);localStorage.setItem('eid1406-v2',payload);storageStatus={ok:true,message:'اطلاعات با موفقیت ذخیره شد.'};lastSavedAt=db.meta.updatedAt;return true}catch(e){storageStatus={ok:false,message:e&&e.name==='QuotaExceededError'?'فضای ذخیره‌سازی مرورگر پر شده است.':'ذخیره‌سازی ناموفق بود؛ فایل پشتیبان بگیر.'};return false}},$=id=>document.getElementById(id),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),name=id=>db.teams.find(t=>t.id===id)?.name||'—',player=id=>db.teams.find(t=>t.id===id)?.player||'—',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const pages=[['home','خانه'],['group_matches','مسابقات'],['group_referee','داوری'],['group_honors','افتخارات'],['group_transfers','نقل‌وانتقالات'],['group_archive','آرشیو'],['calendar','تقویم'],['laws','آیین‌نامه ۱۰۰ ماده‌ای'],['compare','مقایسه تیم‌ها'],['reports','گزارش‌ساز'],['ceremony','مراسم قهرمانی'],['settings','مدیریت لیگ']];
+const pages=[['home','خانه'],['operations','مرکز عملیات روز مسابقه'],['group_matches','مسابقات'],['group_referee','داوری'],['group_honors','افتخارات'],['group_transfers','نقل‌وانتقالات'],['group_archive','آرشیو'],['calendar','تقویم'],['laws','آیین‌نامه ۱۰۰ ماده‌ای'],['compare','مقایسه تیم‌ها'],['reports','گزارش‌ساز'],['ceremony','مراسم قهرمانی'],['settings','مدیریت لیگ']];
 const groups={
 group_referee:{title:'داوری',desc:'مرکز کامل قضاوت، بازبینی، اعتراض‌ها و رسیدگی انضباطی.',items:[['ch_var','🎥','اتاق VAR','ثبت صحنه و تصمیم بازبینی'],['ch_referee','📋','آمار داوری','آمار و گزارش تصمیم‌ها'],['ch_incidents','🚩','دفتر اتفاقات جنجالی','ثبت صحنه‌های بحث‌برانگیز و نظر داور'],['ch_cardslog','🟨','ثبت کارت‌ها','مدیریت کارت زرد و قرمز'],['ch_fourth','🧑‍⚖️','داور چهارم','وظایف و گزارش‌های داور چهارم'],['ch_officialreport','📑','گزارش رسمی داور','تنظیم گزارش پایان مسابقه'],['ch_offside','🚩','بررسی آفساید','ثبت صحنه‌ها و رأی آفساید'],['ch_penaltyreview','⚽','بررسی پنالتی','ثبت صحنه و نتیجه بررسی پنالتی'],['ch_panelvote','🗳️','رأی هیئت داوری','ثبت نظر چند داور درباره صحنه'],['ch_appeals','⚖️','مرکز اعتراضات','ثبت و پیگیری اعتراض‌ها'],['ch_committee','🏛️','کمیته انضباطی','بررسی پرونده و ثبت رأی'],['ch_refscore','⭐','ارزیابی داور','درجه‌بندی عملکرد قضاوت'],['ch_decisions','📚','تاریخچه تصمیمات','آرشیو تصمیم‌های داوری'],['ch_suspensions','⛔','مدیریت محرومیت','ثبت مدت و وضعیت محرومیت'],['ch_rules','📘','قوانین داوری','مرجع قوانین رسمی لیگ'],['ch_disputes','🤝','اتاق حل اختلاف','رسیدگی به اختلاف تیم‌ها'],['discipline','🛡️','دفتر انضباط','ثبت گزارش‌های انضباطی']]},
 group_honors:{title:'افتخارات',desc:'جام‌ها، رکوردها و جوایز دوره‌ای لیگ.',items:[['ch_trophies','🏆','موزه جام‌ها','آرشیو قهرمانی‌ها'],['records','📈','رکوردها','رکوردهای تیمی و مسابقات'],['honors','🌟','افتخارات','تالار افتخارات لیگ'],['ch_awards','🏅','جوایز هفتگی','ثبت برندگان و عناوین هفته'],['ch_mvp','🌟','بهترین بازیکن مسابقه','انتخاب و ثبت MVP هر بازی'],['ceremony','🎉','مراسم قهرمانی','نمایش افتخارات فصل']]},
@@ -176,11 +176,27 @@ group_transfers:{title:'نقل‌وانتقالات',desc:'مدیریت وضعی
 group_archive:{title:'آرشیو',desc:'نگهداری موارد ثبت‌شده و مشارکت‌های تاریخی لیگ.',items:[['ch_polls','📊','نظرسنجی‌ها','ساخت و مشاهده نظرسنجی‌ها'],['ch_matchstats','📊','آمار کامل پایان مسابقه','ثبت آمار نهایی هر بازی']]}
 };
 function go(t){db.tab=t;save();render()}
+
+const operationTasks=[
+ ['پیش از مسابقه','تأیید حضور هر سه بازیکن'],['پیش از مسابقه','آماده‌کردن توپ و دروازه‌ها'],['پیش از مسابقه','تعیین داور و مسئول VAR'],['پیش از مسابقه','بررسی محل بازی و ایمنی محیط'],['پیش از مسابقه','اعلام زمان شروع و مدت مسابقه'],
+ ['حین مسابقه','ثبت ترکیب و شروع تایمر'],['حین مسابقه','ثبت گل‌ها و کارت‌ها هم‌زمان با بازی'],['حین مسابقه','ثبت وقت اضافه و تصمیم‌های VAR'],
+ ['پس از مسابقه','تأیید نتیجه با هر دو تیم'],['پس از مسابقه','ثبت آمار و گزارش داوری'],['پس از مسابقه','به‌روزرسانی جدول و انتخاب بهترین بازیکن'],['پس از مسابقه','تهیه نسخه پشتیبان از اطلاعات لیگ']
+];
+function operationsCenter(){
+ if(!Array.isArray(db.operationsChecklist))db.operationsChecklist=operationTasks.map(()=>false);
+ db.operationsChecklist=operationTasks.map((_,i)=>!!db.operationsChecklist[i]);
+ const doneCount=db.operationsChecklist.filter(Boolean).length, pct=Math.round(doneCount/operationTasks.length*100);
+ const groups=['پیش از مسابقه','حین مسابقه','پس از مسابقه'];
+ $('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">MATCHDAY CONTROL ROOM</span><h2>مرکز عملیات روز مسابقه</h2><p class="muted">چک‌لیست اجرایی لیگ؛ وضعیت هر مورد روی همین مرورگر ذخیره می‌شود.</p></div><div class="tag">'+doneCount+' از '+operationTasks.length+' مورد</div></div><div class="card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>پیشرفت آماده‌سازی</b><b>'+pct+'٪</b></div><div style="height:12px;background:#26364e;border-radius:20px;overflow:hidden;margin-top:10px"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#36c99a,#f4ca62);transition:width .2s"></div></div><p class="muted small">با علامت‌زدن هر مورد، پیشرفت به‌صورت خودکار محاسبه و ذخیره می‌شود.</p><button class="alt" onclick="resetOperations()">بازنشانی چک‌لیست</button></div>'+groups.map(group=>'<div class="card"><h3>'+group+'</h3>'+operationTasks.map((t,i)=>t[0]===group?'<label style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><input type="checkbox" '+(db.operationsChecklist[i]?'checked':'')+' onchange="toggleOperation('+i+',this.checked)" style="width:19px;height:19px;accent-color:#42d6a0"><span style="'+(db.operationsChecklist[i]?'text-decoration:line-through;opacity:.65':'')+'">'+safe(t[1])+'</span></label>':'').join('')+'</div>').join('')+'<div class="card"><h3>یادداشت روز مسابقه</h3><textarea id="operationNotes" rows="4" style="width:100%;background:#0b1728;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="مثلاً تغییر ساعت، غیبت بازیکن یا نکته مهم...">'+safe(db.operationNotes||'')+'</textarea><button onclick="saveOperationNotes()">ذخیره یادداشت</button></div>';
+}
+function toggleOperation(i,value){if(!Array.isArray(db.operationsChecklist))db.operationsChecklist=[];db.operationsChecklist[i]=!!value;save();operationsCenter()}
+function resetOperations(){if(!confirm('همه موارد چک‌لیست به حالت انجام‌نشده برگردند؟'))return;db.operationsChecklist=operationTasks.map(()=>false);save();operationsCenter()}
+function saveOperationNotes(){db.operationNotes=$('operationNotes').value.slice(0,3000);save();alert('یادداشت ذخیره شد.')}
 function render(){
  $('nav').innerHTML=pages.map(([k,v])=>'<button class="'+(db.tab===k?'on':'')+'" onclick="go(\''+k+'\')">'+v+'</button>').join('');
  if(groups[db.tab]){groupPage(db.tab);return}
  if(db.tab.startsWith('ch_')){championSection(db.tab);return}
- ({home,matches,live,table,players,insights,honors,calendar,laws,records,compare,discipline,reports,tactics,events,ceremony,champions,settings}[db.tab]||home)();
+ ({home,matches,live,table,players,insights,honors,calendar,laws,records,compare,discipline,reports,tactics,events,ceremony,champions,settings,operations:operationsCenter}[db.tab]||home)();
 }
 function groupPage(key){
  const g=groups[key];
