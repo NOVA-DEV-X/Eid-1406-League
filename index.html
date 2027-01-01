@@ -57,6 +57,17 @@ td:first-child,th:first-child{border-radius:0 9px 9px 0}td:last-child,th:last-ch
 .category-card button:after{content:"←";font-size:18px}
 @media(max-width:520px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-card{padding:13px;min-height:185px}.category-icon{width:48px;height:48px;font-size:24px;border-radius:15px}.category-card h3{font-size:14px}.category-card p{font-size:11px}}
 
+
+/* STADIUM NIGHT BACKGROUND — EID LEAGUE */
+html{min-height:100%;background:#030713}
+body{min-height:100vh;position:relative;isolation:isolate;overflow-x:hidden;background-color:#030713!important;background-image:radial-gradient(ellipse at 50% -12%,rgba(72,126,198,.34),transparent 48%),radial-gradient(ellipse at 0% 32%,rgba(0,190,190,.13),transparent 32%),radial-gradient(ellipse at 100% 28%,rgba(116,74,202,.16),transparent 34%),linear-gradient(155deg,#030713 0%,#071326 48%,#080d20 100%)!important;background-attachment:fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 8% 4%,rgba(120,190,255,.24),transparent 15%),radial-gradient(ellipse at 92% 4%,rgba(120,190,255,.2),transparent 15%),radial-gradient(ellipse at 50% 100%,rgba(31,93,150,.2),transparent 48%),radial-gradient(ellipse 38rem 24rem at 50% 62%,transparent 67%,rgba(255,209,102,.075) 68%,transparent 68.5%),linear-gradient(90deg,transparent 49.92%,rgba(255,255,255,.045) 50%,transparent 50.08%);opacity:.95}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(126,170,225,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(126,170,225,.035) 1px,transparent 1px),radial-gradient(ellipse at 50% 45%,transparent 0 42%,rgba(0,0,0,.18) 100%);background-size:56px 56px,56px 56px,100% 100%;opacity:.42}
+.wrap{position:relative}
+.hero,.category-hero{box-shadow:0 22px 70px rgba(0,0,0,.38),0 0 38px rgba(71,135,205,.08),inset 0 1px rgba(255,255,255,.08)}
+.card,.category-card{backdrop-filter:blur(10px)}
+@media(prefers-reduced-motion:no-preference){.hero:after{animation:stadiumOrbit 24s linear infinite}@keyframes stadiumOrbit{to{transform:rotate(360deg)}}}
+@media print{body{background:white!important}body:before,body:after{display:none!important}}
 </style></head>
 <body><main class="wrap">
 <header class="hero"><div><span class="eyebrow">EDITION 1406 · GRANDMA'S ARENA</span><h1>🏆 لیگ عید ۱۴۰۶</h1><div class="muted">مرکز فرماندهی مسابقات · آمار زنده · تاریخچه قهرمانی</div></div><div class="actions"><button class="alt" onclick="backup()">⬇ پشتیبان</button><button class="alt" onclick="document.querySelector('#restore').click()">⬆ بازیابی</button><input id="restore" type="file" accept="application/json" hidden onchange="restore(event)"></div></header>
