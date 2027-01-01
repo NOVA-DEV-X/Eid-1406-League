@@ -39,6 +39,24 @@ td:first-child,th:first-child{border-radius:0 9px 9px 0}td:last-child,th:last-ch
 .foot{padding:30px;letter-spacing:.4px}
 @media(max-width:700px){.wrap{padding:10px}.hero{padding:22px;min-height:160px}.nav{position:static}.nav button{flex:1 1 42%}.card{padding:15px}}
 @media print{body{background:white;color:#111}.nav,.hero .actions,button{display:none!important}.card{box-shadow:none;background:white;color:#111}}
+
+/* GALAXY CATEGORY DESIGN */
+.category-hero{position:relative;overflow:hidden;min-height:150px;padding:26px;border:1px solid rgba(244,202,98,.28);border-radius:24px;background:radial-gradient(circle at 12% 18%,rgba(110,175,255,.22),transparent 34%),linear-gradient(120deg,#1a3150,#111d30 65%,#17243a);box-shadow:0 18px 45px #0005}
+.category-hero:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #f4ca6230;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 22px #f4ca6208,0 0 0 48px #f4ca6205}
+.category-kicker{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:bold}
+.category-hero h2{font-size:clamp(26px,4vw,38px);margin:5px 0}
+.category-count{z-index:1;border:1px solid #f4ca6255;background:#f4ca6214;border-radius:16px;padding:10px 16px;color:var(--gold);font-weight:bold}
+.category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.category-card{position:relative;overflow:hidden;min-height:185px;padding:18px;border:1px solid #344965;border-radius:20px;background:linear-gradient(145deg,#192b43,#101b2b);transition:transform .2s,border-color .2s,box-shadow .2s;display:flex;flex-direction:column;align-items:flex-start}
+.category-card:hover{transform:translateY(-5px);border-color:#d8b85d;box-shadow:0 14px 32px #0006}
+.category-card:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-48px;bottom:-55px;background:radial-gradient(circle,#f4ca621c,transparent 70%);pointer-events:none}
+.category-icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:29px;background:linear-gradient(145deg,#344b68,#1b2b42);border:1px solid #7890ad55;box-shadow:inset 0 1px #ffffff18;margin-bottom:12px}
+.category-card h3{font-size:17px;margin:0 0 3px}
+.category-card p{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 13px;flex:1}
+.category-card button{width:100%;display:flex;align-items:center;justify-content:space-between;background:#263b59;color:#f5d98a;border:1px solid #526987}
+.category-card button:after{content:"←";font-size:18px}
+@media(max-width:520px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-card{padding:13px;min-height:185px}.category-icon{width:48px;height:48px;font-size:24px;border-radius:15px}.category-card h3{font-size:14px}.category-card p{font-size:11px}}
+
 </style></head>
 <body><main class="wrap">
 <header class="hero"><div><span class="eyebrow">EDITION 1406 · GRANDMA'S ARENA</span><h1>🏆 لیگ عید ۱۴۰۶</h1><div class="muted">مرکز فرماندهی مسابقات · آمار زنده · تاریخچه قهرمانی</div></div><div class="actions"><button class="alt" onclick="backup()">⬇ پشتیبان</button><button class="alt" onclick="document.querySelector('#restore').click()">⬆ بازیابی</button><input id="restore" type="file" accept="application/json" hidden onchange="restore(event)"></div></header>
@@ -66,7 +84,7 @@ function render(){
 }
 function groupPage(key){
  const g=groups[key];
- $('app').innerHTML='<div class="hero" style="margin-bottom:16px"><div><span class="eyebrow">EID LEAGUE · CATEGORY HUB</span><h2>'+g.title+'</h2><div class="muted">'+g.desc+'</div></div><span class="tag">'+g.items.length+' بخش مستقل</span></div><div class="grid">'+g.items.map(([k,ico,title,desc])=>'<div class="card"><div style="font-size:30px">'+ico+'</div><h2>'+title+'</h2><p class="muted">'+desc+'</p><button onclick="go(\''+k+'\')">ورود به بخش</button></div>').join('')+'</div>';
+ $('app').innerHTML='<div class="category-hero" style="margin-bottom:18px"><div class="category-kicker">EID LEAGUE 1406 · GALAXY HUB</div><div style="display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap"><div><h2>'+g.title+'</h2><div class="muted">'+g.desc+'</div></div><div class="category-count">'+g.items.length+' ابزار</div></div></div><div class="category-grid">'+g.items.map(([k,ico,title,desc],i)=>'<article class="category-card"><div class="category-icon">'+ico+'</div><h3>'+title+'</h3><p>'+desc+'</p><button onclick="go(\\''+k+'\\')">ورود به بخش</button></article>').join('')+'</div>';
 }
 
 function done(){return db.matches.filter(m=>m.status==='done')}
@@ -250,7 +268,7 @@ function refereeHub(){
  $('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">REFEREE CENTER · 1406</span><h2>مرکز داوری لیگ</h2><div class="muted">تمام ابزارهای مربوط به داوری در یک بخش جمع شده‌اند.</div></div><div class="tag">۳ ابزار داوری</div></div><div class="grid">'+items.map(([k,ico,title,desc])=>'<div class="card"><div style="font-size:30px">'+ico+'</div><h2>'+title+'</h2><p class="muted">'+desc+'</p><button onclick="go(\''+k+'\')">ورود به این بخش</button></div>').join('')+'</div>';
 }
 function championSection(tab){
- const map={ch_var:'varReviews',ch_cards:'playerCards',ch_trophies:'trophies',ch_comment:'commentaries',ch_posters:'posters',ch_history:'playerHistory',ch_appeals:'appeals',ch_awards:'weeklyAwards',ch_injuries:'injuries',ch_press:'press',ch_contracts:'contracts',ch_transfers:'transfers',ch_predictions:'predictions',ch_gallery:'gallery',ch_tickets:'tickets',ch_polls:'polls'};
+ const map={ch_var:'varReviews',ch_cards:'playerCards',ch_history:'playerHistory',ch_trophies:'trophies',ch_comment:'commentaries',ch_posters:'posters',ch_history:'playerHistory',ch_appeals:'appeals',ch_awards:'weeklyAwards',ch_injuries:'injuries',ch_press:'press',ch_contracts:'contracts',ch_transfers:'transfers',ch_predictions:'predictions',ch_gallery:'gallery',ch_tickets:'tickets',ch_polls:'polls'};
  const c=db.champions;
  if(map[tab]){const cfg=cConfigs.find(x=>x.k===map[tab]);$('app').innerHTML='<div class="hero" style="margin-bottom:14px"><div><span class="eyebrow">CHAMPIONS EDITION · بخش مستقل</span><h2>'+safe(cfg.t)+'</h2><div class="muted">صفحه اختصاصی این قابلیت</div></div></div>'+cPanel(cfg);bindChampionForms();return}
  if(tab==='ch_score'){$('app').innerHTML='<div class="card"><h2>📺 اسکوربورد تمام‌صفحه</h2><select id="cScoreMatch"><option value="">انتخاب مسابقه</option>'+cMatches()+'</select> <button onclick="openScoreboard()">نمایش تمام‌صفحه</button><div id="cScoreDisplay" class="card">'+cScore(db.matches[0])+'</div></div>';return}
