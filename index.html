@@ -649,11 +649,11 @@ db.schemaVersion=3;save();
 
 function cPanel(c){
  let rows=db.champions[c.k]||[];
- let form='<form class="cForm" data-key="'+c.k+'"><div class="form">'+c.f.map(cField).join('')+'</div><p><button type="submit">ثبت اطلاعات</button></p></form>';
+ let form=c.k==='gallery'?'<div class="card" style="background:rgba(255,255,255,.03)"><label>انتخاب عکس‌ها</label><input id="galleryFiles" type="file" accept="image/*" multiple><label>توضیح عکس‌ها (اختیاری)</label><input id="galleryCaption" type="text" placeholder="مثلاً لحظه قهرمانی لیگ"><p class="small">عکس‌ها در همین مرورگر ذخیره می‌شوند؛ برای جلوگیری از پرشدن حافظه، حجم هر عکس حداکثر ۱٫۲ مگابایت باشد.</p><button type="button" onclick="addGalleryFiles()">📤 افزودن عکس به آلبوم</button></div>':'<form class="cForm" data-key="'+c.k+'"><div class="form">'+c.f.map(cField).join('')+'</div><p><button type="submit">ثبت اطلاعات</button></p></form>';
  let list=[...rows].reverse().slice(0,6).map(r=>{
   let summary=Object.keys(r).filter(k=>!['id','created','votes','ticketCode'].includes(k)).map(k=>safe(r[k])).join(' · ');
   let extra='';
-  if(c.k==='gallery'&&r.url&&(r.url.indexOf('https://')===0||r.url.indexOf('http://')===0))extra='<img src="'+safe(r.url)+'" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:10px">';
+  if(c.k==='gallery'&&r.url&&(r.url.indexOf('https://')===0||r.url.indexOf('http://')===0||r.url.indexOf('data:image/')===0))extra='<img src="'+safe(r.url)+'" alt="'+safe(r.caption||'عکس آلبوم')+'" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#050b14">';
   if(c.k==='polls')extra='<div class="row wrap">'+String(r.options||'').split('|').map((o,i)=>'<button class="alt" type="button" onclick="votePoll(&quot;'+safe(r.id)+'&quot;,'+i+')">'+safe(o)+' · '+((r.votes||{})[i]||0)+'</button>').join('')+'</div>';
   if(c.k==='posters')extra='<button class="alt" type="button" onclick="printPoster(&quot;'+safe(r.id)+'&quot;)">چاپ پوستر</button>';
   if(c.k==='appeals')extra='<div>'+safe(r.status||'در انتظار بررسی')+' <button class="alt" type="button" onclick="setAppeal(&quot;'+safe(r.id)+'&quot;,&quot;در حال بررسی&quot;)">در حال بررسی</button> <button class="green" type="button" onclick="setAppeal(&quot;'+safe(r.id)+'&quot;,&quot;مختومه&quot;)">مختومه</button></div>';
@@ -662,6 +662,22 @@ function cPanel(c){
   return '<div class="event">'+extra+'<div class="row between"><b>'+summary+'</b><button class="red" type="button" onclick="deleteChamp(&quot;'+c.k+'&quot;,&quot;'+safe(r.id)+'&quot;)">حذف</button></div><div class="small">'+safe(r.created||'')+'</div></div>';
  }).join('');
  return '<div class="card"><div class="row between"><h2>'+c.t+'</h2><span class="tag">'+rows.length+' مورد</span></div><p class="small">'+c.d+'</p>'+form+(list||'<div class="empty">هنوز موردی ثبت نشده است.</div>')+'</div>';
+}
+async function addGalleryFiles(){
+ const input=$('galleryFiles'),files=[...(input?.files||[])],caption=$('galleryCaption')?.value.trim()||'';
+ if(!files.length)return alert('ابتدا یک یا چند عکس انتخاب کن.');
+ const images=files.filter(f=>f.type.startsWith('image/'));
+ if(!images.length)return alert('فقط فایل تصویری انتخاب کن.');
+ if(images.some(f=>f.size>1.2*1024*1024))return alert('حجم هر عکس باید حداکثر ۱٫۲ مگابایت باشد. عکس‌های بزرگ‌تر را کوچک کن و دوباره انتخاب کن.');
+ const read=file=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('خواندن فایل ناموفق بود'));reader.readAsDataURL(file)});
+ try{
+  const data=await Promise.all(images.map(read));
+  const entries=data.map((url,i)=>({id:uid(),url,caption:caption||(images[i].name||'عکس آلبوم'),created:new Date().toLocaleString('fa-IR')}));
+  db.champions.gallery.push(...entries);
+  save();
+  alert(entries.length+' عکس به آلبوم اضافه شد.');
+  render();
+ }catch(e){alert('ذخیره عکس‌ها انجام نشد. فضای ذخیره‌سازی مرورگر را بررسی کن.')}
 }
 function cScore(m){return m?'<div class="score" style="font-size:clamp(28px,7vw,66px);text-align:center;padding:22px">'+safe(name(m.home))+' <span class="gold">'+m.hg+' : '+m.ag+'</span> '+safe(name(m.away))+'</div><div class="muted" style="text-align:center">'+safe(m.stage||'مسابقه')+' · '+safe(m.date||'بدون تاریخ')+'</div>':'<div class="notice">برای نمایش، ابتدا مسابقه بساز.</div>'}
 function openScoreboard(){let m=db.matches.find(x=>x.id===$('cScoreMatch').value),el=$('cScoreDisplay');if(!m)return alert('ابتدا مسابقه را انتخاب کن.');el.innerHTML=cScore(m)+'<div class="tv-status">'+(m.status==='live'?'● مسابقه زنده':m.status==='done'?'پایان مسابقه':'مسابقه برنامه‌ریزی‌شده')+'</div><div class="tv-controls"><button type="button" onclick="tvRefresh(\'score\')">به‌روزرسانی نتیجه</button><button type="button" class="alt" onclick="tvFullscreen(\'cScoreDisplay\')">تمام‌صفحه</button></div>';tvFullscreen('cScoreDisplay')}
